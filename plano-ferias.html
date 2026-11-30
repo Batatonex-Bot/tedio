@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131d">
+<title>Plano de Férias | Dezembro 2026 – Fevereiro 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1018;--panel:#171c29;--text:#eef2fb;--muted:#9ba8bd;--line:#2d374b;--accent:#8b9cff;--good:#70d6a5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2340 0%,var(--bg) 48%);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding-left:18px;padding-right:18px}header{padding-top:34px;padding-bottom:22px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.08;margin:0 0 10px}.sub{color:var(--muted);max-width:720px;margin:0}
+main{padding-bottom:48px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}input,select,button{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--text)}#search{flex:1;min-width:190px}button{cursor:pointer}button:hover{border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 22px}.stat,.day{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.stat strong{display:block;font-size:1.35rem}.stat span,.date{color:var(--muted);font-size:.85rem}
+.month{margin:28px 0 12px;font-size:1.3rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}.day{background:linear-gradient(145deg,var(--panel),#141925);min-width:0}.day.done{border-color:#397b62}
+.dayhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.day h3{font-size:1.05rem;margin:2px 0 0}.tag{font-size:.72rem;color:#cbd2ff;background:#303a61;padding:4px 8px;border-radius:99px;white-space:nowrap}
+ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}li{display:flex;gap:9px;align-items:flex-start;color:#dce3f1;font-size:.93rem}li input{flex:0 0 auto;min-width:0;margin:4px 0 0;accent-color:var(--good);width:17px;height:17px}li.checked span{color:#8794a9;text-decoration:line-through}
+.progress{height:7px;background:#293247;border-radius:9px;overflow:hidden;margin-top:13px}.progress i{display:block;height:100%;background:var(--good)}.note{margin-top:24px;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--muted);background:#121824}.empty{display:none;color:var(--muted);padding:22px;text-align:center}footer{text-align:center;color:var(--muted);padding:25px;font-size:.85rem}
+@media(max-width:520px){header{padding-top:26px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:span 2}}
+</style></head>
+<body>
+<header><h1>Plano de férias</h1><p class="sub">De 5 de dezembro de 2026 a 28 de fevereiro de 2027. Um roteiro diário equilibrando programação, projetos, estudos e descanso. Marque as tarefas conforme concluir.</p></header>
+<main>
+<div class="toolbar"><input id="search" type="search" placeholder="Buscar atividade ou data..." aria-label="Buscar atividade"><select id="filter" aria-label="Filtrar dias"><option value="all">Todos os dias</option><option value="pending">Com tarefas pendentes</option><option value="done">Concluídos</option></select><button id="reset" type="button">Limpar marcações</button></div>
+<section class="stats" aria-live="polite"><div class="stat"><strong id="total">86</strong><span>dias no cronograma</span></div><div class="stat"><strong id="completed">0</strong><span>dias concluídos</span></div><div class="stat"><strong id="percent">0%</strong><span>progresso geral</span></div></section>
+<div id="calendar"></div><p id="empty" class="empty">Nenhum dia corresponde à busca ou ao filtro.</p>
+<aside class="note"><strong>Rotina sugerida, sem rigidez:</strong> manhã para a tarefa principal; depois do almoço, uma atividade mais leve; algum movimento ou passeio; noite livre. Se um dia sair do plano, não tente compensar acumulando tudo no seguinte.</aside>
+</main><footer>Seu progresso fica salvo neste navegador neste dispositivo.</footer>
+<script>
+const templates=[
+["Planejamento e organização",["Revisar as metas da semana e escolher 3 prioridades.","Organizar tarefas, arquivos e anotações dos projetos.","Separar o que é urgente do que pode esperar."]],
+["Programação: construir",["Implementar uma funcionalidade pequena e funcional no projeto principal.","Estudar um conceito novo e aplicá-lo em um exemplo.","Melhorar uma tela ou fluxo do projeto."]],
+["PAES Study e estudos",["Revisar um conteúdo escolar por 40–60 minutos.","Resolver exercícios e corrigir os erros.","Anotar dúvidas para revisar depois."]],
+["Programação: aprofundar",["Trabalhar em lógica, JavaScript/TypeScript ou estrutura do projeto.","Estudar APIs, banco de dados ou autenticação, conforme a necessidade.","Fazer uma pequena melhoria técnica e registrar o que aprendeu."]],
+["Projeto criativo",["Criar ou melhorar uma mecânica, interface ou conteúdo do jogo.","Testar a experiência como se fosse um jogador novo.","Anotar 3 melhorias possíveis e implementar uma."]],
+["Testes e revisão",["Testar o que foi feito durante a semana.","Corrigir bugs e verificar se funciona em celular e computador.","Atualizar o README ou a lista de funcionalidades."]],
+["Descanso e lazer",["Descansar sem obrigação de produtividade.","Fazer algo de lazer: jogo, filme, leitura ou passeio.","Se quiser, anotar uma ideia nova sem transformar isso em tarefa."]]
+];
+const focus=[
+"Arrumar o ambiente de trabalho e definir objetivos realistas.","Desenhar o escopo do Xadrez de Cartas e organizar as telas.","Implementar e revisar as regras principais do jogo.","Criar cartas, efeitos e mensagens com equilíbrio.","Melhorar a interface, acessibilidade e versão mobile.","Testar partidas completas e corrigir problemas.","Documentar o projeto e preparar uma versão demonstrável.","Explorar uma ideia pequena de projeto secundário.","Estudar fundamentos de JavaScript e DOM na prática.","Praticar Git e organizar commits e branches.","Estudar APIs e fazer uma integração simples.","Estudar SQL e modelagem de dados com exemplos.","Revisar segurança básica: validação, permissões e variáveis de ambiente.","Fazer uma semana de manutenção e descanso parcial.","Retomar o projeto principal e fechar funcionalidades pendentes.","Revisar conteúdos escolares importantes para o próximo ano.","Praticar matemática e interpretação de texto.","Praticar ciências da natureza e revisar anotações.","Praticar linguagens e produção de texto.","Fazer uma revisão geral do PAES Study sem mexer em produção às pressas.","Testar os projetos com uma lista de verificação.","Polir detalhes visuais e corrigir bugs restantes.","Organizar arquivos, backups e documentação.","Planejar a rotina de estudos para o início das aulas.","Separar materiais escolares e ajustar horários de sono.","Fazer revisão leve e encerrar as férias com descanso."
+];
+const week=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+const days=[];let date=new Date(2026,11,5);
+for(let n=0;n<86;n++){
+ const d=new Date(date);const wi=Math.floor(n/7);let [title,items]=templates[d.getDay()].map(x=>Array.isArray(x)?[...x]:x);
+ const focusText=focus[Math.min(wi,focus.length-1)];
+ items[0]+=" (foco: "+focusText.toLocaleLowerCase("pt-BR")+".)";
+ const iso=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ if(iso==="2026-12-24"){title="Véspera de Natal";items=["Ajudar no que for necessário em casa.","Deixar projetos de lado e aproveitar a família.","Descansar."];}
+ if(iso==="2026-12-25"){title="Natal";items=["Dia livre para comemorar e descansar."];}
+ if(iso==="2026-12-31"){title="Véspera de Ano-Novo";items=["Encerrar o ano com calma.","Se quiser, anotar uma conquista e uma meta para o próximo ano."];}
+ if(iso==="2027-01-01"){title="Ano-Novo";items=["Dia livre. Descanso sem cobrança."];}
+ if(iso==="2027-02-28"){title="Fechamento das férias";items=["Organizar mochila e materiais.","Conferir calendário e horários da escola.","Dormir em um horário adequado para a volta à rotina."];}
+ days.push({date:iso,weekday:week[d.getDay()],title,activities:items});date.setDate(date.getDate()+1);
+}
+const key="plano-ferias-2026-2027";let checked={};try{checked=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){checked={}}
+const calendar=document.getElementById("calendar"),months=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const idFor=(d,i)=>d+"-"+i;
+function render(){
+ calendar.innerHTML="";const q=document.getElementById("search").value.trim().toLocaleLowerCase("pt-BR"),filter=document.getElementById("filter").value;let currentMonth="",visible=0,grid;
+ days.forEach(day=>{
+  const ids=day.activities.map((_,i)=>idFor(day.date,i)),done=ids.filter(id=>checked[id]).length,isDone=done===ids.length;
+  const searchable=(day.date+" "+day.weekday+" "+day.title+" "+day.activities.join(" ")).toLocaleLowerCase("pt-BR");
+  if((q&&!searchable.includes(q))||(filter==="pending"&&isDone)||(filter==="done"&&!isDone))return;
+  const dt=new Date(day.date+"T12:00:00"),month=months[dt.getMonth()]+" de "+dt.getFullYear();
+  if(month!==currentMonth){currentMonth=month;const h=document.createElement("h2");h.className="month";h.textContent=month[0].toUpperCase()+month.slice(1);calendar.append(h);grid=document.createElement("div");grid.className="grid";calendar.append(grid);}
+  const card=document.createElement("article");card.className="day"+(isDone?" done":"");const head=document.createElement("div");head.className="dayhead";const left=document.createElement("div");
+  const dateLabel=document.createElement("div");dateLabel.className="date";dateLabel.textContent=day.weekday+" • "+dt.toLocaleDateString("pt-BR");const title=document.createElement("h3");title.textContent=day.title;left.append(dateLabel,title);
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=done+"/"+ids.length+" tarefas";head.append(left,tag);card.append(head);
+  const ul=document.createElement("ul");day.activities.forEach((activity,i)=>{const li=document.createElement("li"),cb=document.createElement("input"),span=document.createElement("span");cb.type="checkbox";cb.checked=!!checked[ids[i]];cb.setAttribute("aria-label","Concluir tarefa");span.textContent=activity;if(cb.checked)li.classList.add("checked");cb.addEventListener("change",()=>{checked[ids[i]]=cb.checked;localStorage.setItem(key,JSON.stringify(checked));render();});li.append(cb,span);ul.append(li);});card.append(ul);
+  const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("i");fill.style.width=(done/ids.length*100)+"%";bar.append(fill);card.append(bar);grid.append(card);visible++;
+ });
+ document.getElementById("empty").style.display=visible?"none":"block";
+ const total=days.reduce((n,d)=>n+d.activities.length,0),doneTasks=days.reduce((n,d)=>n+d.activities.filter((_,i)=>checked[idFor(d.date,i)]).length,0),completed=days.filter(d=>d.activities.every((_,i)=>checked[idFor(d.date,i)])).length;
+ document.getElementById("total").textContent=days.length;document.getElementById("completed").textContent=completed;document.getElementById("percent").textContent=Math.round(doneTasks/total*100)+"%";
+}
+document.getElementById("search").addEventListener("input",render);document.getElementById("filter").addEventListener("change",render);
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Apagar todas as marcações deste cronograma?")){checked={};localStorage.removeItem(key);render();}});render();
+</script></body></html>
